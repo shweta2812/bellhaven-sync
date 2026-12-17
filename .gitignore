@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+# keep data/ out of git except as a fresh run artifact
+data/proposals.json

@@ -1,0 +1,26 @@
+# Daily Bellhaven CRM sync.
+# This generates the pending review queue every morning. Writes still require
+# a human approving them in the review app, so this job only refreshes
+# proposals.json and (optionally) opens a PR / sends a notification.
+name: bellhaven-sync
+on:
+  schedule:
+    - cron: "0 13 * * *"   # 13:00 UTC daily (05:00 PT)
+  workflow_dispatch: {}
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Generate review queue
+        env:
+          CRM_TOKEN: ${{ secrets.CRM_TOKEN }}
+        run: python pipeline.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proposals
+          path: data/proposals.json
